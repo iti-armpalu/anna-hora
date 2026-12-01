@@ -4,6 +4,9 @@ import { ShopifyCollection } from "./types/collection";
 import { Product } from "./types/product";
 import { normalizeCollection, normalizeCollections } from "../normalizers/collection";
 
+// Collections that exist in Shopify but are never shown as shop categories
+const HIDDEN_COLLECTION_HANDLES = new Set(["frontpage"])
+
 // --------------------------------------------------
 // Fetch ALL collections — normalized
 // --------------------------------------------------
@@ -19,10 +22,9 @@ export async function getCollections() {
     revalidate: 300,
   });
 
-  // Filter out Shopify's default "frontpage" collection
   const collections = res.collections.edges
     .map((e) => e.node)
-    .filter((c) => c.handle !== "frontpage");
+    .filter((c) => !HIDDEN_COLLECTION_HANDLES.has(c.handle));
 
 
   return normalizeCollections(collections);

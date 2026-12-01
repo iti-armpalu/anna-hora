@@ -1,30 +1,15 @@
-import { getCollections, getProducts } from "@/lib/shopify";
-import ShopClient from "./shop-client";
-import { applyMerchandisingOrder } from "@/lib/shopify/utils/apply-merchandising-order";
+import type { Metadata } from "next"
+import { getCollections, getProducts } from "@/lib/shopify"
+import { pageMeta } from "@/lib/config/metadata"
+import ShopClient from "./shop-client"
 
-import { Metadata } from "next";
-import { pageMeta } from "@/lib/config/metadata";
+export const metadata: Metadata = pageMeta.shop
 
-export const metadata: Metadata = pageMeta.shop;
-
-export const revalidate = 60;
+const SHOP_PRODUCT_LIMIT = 250
 
 export default async function Page() {
-  const [collections, productsResult] = await Promise.all([
-    getCollections(),
-    getProducts(250),
-  ]);
+  // Products arrive newest first (sorted in PRODUCTS_QUERY)
+  const [collections, { products }] = await Promise.all([getCollections(), getProducts(SHOP_PRODUCT_LIMIT)])
 
-  // Temporary merchandising: prioritize products with better imagery
-  // until full collection merchandising is implemented
-  const merchandisedProducts = applyMerchandisingOrder(productsResult.products);
-
-  return (
-      <ShopClient
-        // initialProducts={productsResult.products}
-        initialProducts={merchandisedProducts}
-        collections={collections}
-        activeCollection={null}
-      />
-  );
+  return <ShopClient initialProducts={products} collections={collections} activeCollection={null} />
 }

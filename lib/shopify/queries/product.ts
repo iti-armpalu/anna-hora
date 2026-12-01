@@ -31,7 +31,8 @@ export const PRODUCTS_QUERY = `
   query ProductsWithVariants($first: Int!, $after: String, $country: CountryCode, $query: String)
   @inContext(country: $country) 
   {
-    products(first: $first, after: $after, query: $query) {
+    # Newest first — the shop's default order
+    products(first: $first, after: $after, query: $query, sortKey: CREATED_AT, reverse: true) {
 
       pageInfo {
         hasNextPage
