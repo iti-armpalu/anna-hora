@@ -8,6 +8,7 @@ import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { isPurchasable } from "@/lib/shopify/utils/stock-status"
 import { SIZE_SEARCH_PARAM } from "@/lib/config/color-group"
+import { isNewProduct } from "@/lib/shopify/utils/is-new-product"
 
 type GridDensity = "comfortable" | "compact"
 
@@ -28,6 +29,7 @@ export function ProductCard({
   })
 
   const fabric = product.metafields.fabricShort
+  const isNew = isNewProduct(product.createdAt)
 
   const sizeOption = product.options.find(
     (opt) => opt.name.toLowerCase() === "size"
@@ -117,8 +119,15 @@ export function ProductCard({
         prefetch={false}
         className="flex flex-col flex-1 gap-1"
       >
-        {/* Always rendered so cards without a fabric keep the same height */}
+        {/* Always rendered so cards without a fabric keep the same height.
+            "New" sits quietly in this line rather than as a badge on the image */}
         <p className="text-2xs uppercase tracking-wide text-muted-foreground truncate min-h-[1lh]">
+          {isNew && (
+            <>
+              <span className="text-primary">New</span>
+              {fabric && " · "}
+            </>
+          )}
           {fabric}
         </p>
 
