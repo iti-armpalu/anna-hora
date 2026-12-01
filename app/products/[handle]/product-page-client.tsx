@@ -21,6 +21,7 @@ import { WishlistButton } from "@/components/wishlist-button"
 import { ColorSwatches } from "./_components/color-swatches"
 import { OptionGroup } from "./_components/option-group"
 import { PREORDER_COPY, getPreorderShippingText } from "@/lib/config/preorder"
+import { isNewProduct } from "@/lib/shopify/utils/is-new-product"
 
 interface Props {
     product: ProductNormalized
@@ -122,6 +123,10 @@ export default function ProductPageClient({
 
                     {/* Title & price */}
                     <div className="flex flex-col gap-tight">
+                        {/* Same quiet label as the product card; expires after NEW_WINDOW_DAYS */}
+                        {isNewProduct(product.createdAt) && (
+                            <span className="text-2xs uppercase tracking-wide text-primary">New</span>
+                        )}
                         <h1 className="text-heading-md font-light font-serif">
                             {product.title}
                         </h1>
