@@ -42,3 +42,10 @@ const FULFILLMENT_LABELS: Record<string, string> = {
 export function getFulfillmentLabel(status: string): string {
   return FULFILLMENT_LABELS[status] ?? "Processing"
 }
+
+const DISPATCHED_STATUSES = new Set(["FULFILLED", "PARTIALLY_FULFILLED"])
+
+/** At least part of the order has left the warehouse (tracking exists; returns may be possible). */
+export function isDispatchedStatus(status: string): boolean {
+  return DISPATCHED_STATUSES.has(status)
+}

@@ -27,10 +27,15 @@ export const accountContent = {
     refundPending: "Refund pending",
     refunded: "Refunded",
     netPaid: "Net paid",
-    track: "Track order",
+    panel: { delivery: "Delivery", summary: "Summary", help: "Help with this order" },
+    delivery: {
+      tracking: "Tracking",
+      trackWithCarrier: "Track with the carrier",
+      noTracking: "Tracking details appear here once your parcel is with the carrier.",
+    },
     requestReturn: "Request a return",
     noReturnable: "Nothing in this order can be returned right now.",
-    contact: { label: "Questions about this order?", href: "/contact" },
+    contact: { label: "Contact us about this order", href: "/contact" },
     quantity: (n: number): string => `Qty ${n}`,
   },
   details: {
