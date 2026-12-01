@@ -15,7 +15,7 @@ function TermsHero() {
  
   return (
     <section className="py-16 lg:py-24 bg-muted/30">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container-site">
         <div className="max-w-4xl mx-auto text-center">
           <div className="flex items-center justify-center mb-6">
             <h1 className="text-4xl lg:text-5xl font-light text-foreground">{hero.title}</h1>
@@ -169,7 +169,7 @@ export default function TermsAndConditionsPage() {
       <TermsHero />
 
       <section className="py-16 lg:py-24 lg:pt-0">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container-site">
           <div className="max-w-4xl mx-auto">
             <div className="space-y-12">
               {TERMS_DATA.sections.map((section) => (

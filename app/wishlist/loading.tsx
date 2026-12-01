@@ -5,7 +5,7 @@ export default function Loading() {
     <div className="min-h-screen bg-stone-50">
       {/* Header Skeleton */}
       <div className="sticky top-0 z-50 bg-stone-50/95 backdrop-blur-sm border-b border-stone-200">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container-site">
           <div className="flex items-center justify-between h-16 lg:h-20">
             <Skeleton className="h-8 w-32" />
             <Skeleton className="h-8 w-24" />
@@ -14,7 +14,7 @@ export default function Loading() {
       </div>
 
       {/* Main Content Skeleton */}
-      <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+      <main className="container-site py-8 lg:py-12">
         {/* Hero Section Skeleton */}
         <div className="text-center mb-8 lg:mb-12">
           <Skeleton className="h-10 w-64 mx-auto mb-4" />
