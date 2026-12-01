@@ -1,6 +1,8 @@
 // lib/actions/cart/cart-remove.ts
 "use server";
 
+import { readShippingCountry } from "@/lib/market/shipping-country"
+
 import { cookies } from "next/headers";
 import { shopifyFetch } from "@/lib/shopify/fetch";
 import { normalizeCart } from "@/lib/normalizers/cart";
@@ -48,7 +50,7 @@ export async function cartRemoveAction(
   }
 
   const cookieStore = await cookies();
-  const country = cookieStore.get("shippingCountry")?.value || "CZ";
+  const country = readShippingCountry(cookieStore);
 
   // Keep cookie in sync with the cart currently used in UI
   const cookieCartId = cookieStore.get("cartId")?.value;

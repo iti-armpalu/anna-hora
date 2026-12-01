@@ -1,3 +1,4 @@
+import { getCountryName, readShippingCountry } from "@/lib/market/shipping-country"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { cookies } from "next/headers"
@@ -15,7 +16,6 @@ import { CustomerAssurance } from "./_components/customer-assurance"
 export const revalidate = 60
 export const dynamicParams = true
 
-const DEFAULT_COUNTRY = "CZ"
 
 // ------------------------------------
 // Structured Data
@@ -177,8 +177,7 @@ export default async function ProductPage({
 }) {
     const [{ handle }, query, cookieStore] = await Promise.all([params, searchParams, cookies()])
 
-    const shippingCountry =
-        cookieStore.get("shippingCountry")?.value || DEFAULT_COUNTRY
+    const shippingCountry = readShippingCountry(cookieStore)
 
     const sizeParam = query[SIZE_SEARCH_PARAM]
     const initialSize = typeof sizeParam === "string" ? sizeParam : null
@@ -195,7 +194,8 @@ export default async function ProductPage({
 
     if (!product) notFound()
 
-    const canShip = availableCountries.includes(shippingCountry)
+    // Unknown list (Shopify error) → don't block buying; checkout still validates the address
+    const canShip = availableCountries === null || availableCountries.includes(shippingCountry)
 
     return (
         <>
@@ -206,7 +206,7 @@ export default async function ProductPage({
                 product={product}
                 colorSiblings={colorSiblings}
                 initialSize={initialSize}
-                shippingCountry={shippingCountry}
+                shippingCountryName={getCountryName(shippingCountry)}
                 canShip={canShip}
                 assurance={<CustomerAssurance />}
             />

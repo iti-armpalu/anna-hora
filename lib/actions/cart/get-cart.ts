@@ -1,5 +1,7 @@
 "use server";
 
+import { readShippingCountry } from "@/lib/market/shipping-country"
+
 import { cookies } from "next/headers";
 import { shopifyFetch } from "@/lib/shopify/fetch";
 
@@ -22,7 +24,7 @@ export async function getCartAction(): Promise<GetCartResult> {
   const cookieStore = await cookies();
 
   const cartId = cookieStore.get("cartId")?.value || null;
-  const country = cookieStore.get("shippingCountry")?.value || "CZ";
+  const country = readShippingCountry(cookieStore);
 
   // --------------------------------------------
   // No cart ID → user has no cart yet

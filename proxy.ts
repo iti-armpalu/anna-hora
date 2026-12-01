@@ -1,33 +1,27 @@
-// proxy.ts
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server"
+import type { NextRequest } from "next/server"
+import { DEFAULT_COUNTRY, SHIPPING_COUNTRY_COOKIE } from "@/lib/config/market"
 
-const DEFAULT_COUNTRY = "CZ";
-
-function resolveShippingCountry(req: NextRequest): string {
-  const existing = req.cookies.get("shippingCountry")?.value;
-  if (existing) return existing;
-
-  const geoCountry = req.headers.get("x-vercel-ip-country");
-  return geoCountry || DEFAULT_COUNTRY;
-}
+const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365
 
 export function proxy(req: NextRequest) {
-  const shippingCountry = resolveShippingCountry(req);
+  const res = NextResponse.next()
 
-  const res = NextResponse.next();
+  // Only set on the first visit — re-setting on every response adds a Set-Cookie header to everything
+  if (!req.cookies.has(SHIPPING_COUNTRY_COOKIE)) {
+    const geoCountry = req.headers.get("x-vercel-ip-country")
+    res.cookies.set(SHIPPING_COUNTRY_COOKIE, geoCountry || DEFAULT_COUNTRY, {
+      path: "/",
+      httpOnly: false,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: COOKIE_MAX_AGE_SECONDS,
+    })
+  }
 
-  res.cookies.set("shippingCountry", shippingCountry, {
-    path: "/",
-    httpOnly: false,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 365,
-  });
-
-  return res;
+  return res
 }
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
-};
+}

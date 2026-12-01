@@ -1,15 +1,8 @@
-import { getAvailableCountries } from "./queries/localization";
+import { DEFAULT_COUNTRY } from "@/lib/config/market"
+import { getAvailableCountries } from "./queries/localization"
 
-const DEFAULT_MARKET_COUNTRY = "CZ";
-
-export async function resolveMarketCountry(
-  shippingCountry: string
-): Promise<string> {
-  const availableCountries = await getAvailableCountries();
-
-  if (availableCountries.includes(shippingCountry)) {
-    return shippingCountry;
-  }
-
-  return DEFAULT_MARKET_COUNTRY;
+/** The country to price in: the visitor's own if enabled in Shopify, otherwise the default market. */
+export async function resolveMarketCountry(shippingCountry: string): Promise<string> {
+  const availableCountries = await getAvailableCountries()
+  return availableCountries?.includes(shippingCountry) ? shippingCountry : DEFAULT_COUNTRY
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState, type ReactNode } from "react"
+import type { Route } from "next"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -22,13 +23,17 @@ import { ColorSwatches } from "./_components/color-swatches"
 import { OptionGroup } from "./_components/option-group"
 import { PREORDER_COPY, getPreorderShippingText } from "@/lib/config/preorder"
 import { isNewProduct } from "@/lib/shopify/utils/is-new-product"
+import { LineLink } from "@/components/common/line-link"
+
+const DELIVERY_INFO_HREF = "/shipping-returns#delivery" as Route
 
 interface Props {
     product: ProductNormalized
     colorSiblings: ColorSiblingNormalized[]
     /** Size carried over from another colour via ?size= */
     initialSize: string | null
-    shippingCountry: string
+    /** Display name for shippingCountry, resolved on the server so it matches on hydration */
+    shippingCountryName: string
     canShip: boolean
     /** Server-rendered reassurance block — passed in so its static markup stays out of the client bundle */
     assurance: ReactNode
@@ -38,7 +43,7 @@ export default function ProductPageClient({
     product,
     colorSiblings,
     initialSize,
-    shippingCountry,
+    shippingCountryName,
     canShip,
     assurance,
 }: Props) {
@@ -88,10 +93,6 @@ export default function ProductPageClient({
     async function handleAddToBag() {
         if (!selectedVariant) {
             toast.error("Please select a size before adding to bag.")
-            return
-        }
-        if (!canShip) {
-            toast.error(`We don't ship to ${shippingCountry}.`)
             return
         }
         const result = await addToCart(selectedVariant.id, 1)
@@ -190,9 +191,12 @@ export default function ProductPageClient({
 
                     {/* Add to bag */}
                     {!canShip ? (
-                        <p className="text-small text-muted-foreground">
-                            We don&apos;t ship to your country yet — hopefully soon.
-                        </p>
+                        <div className="flex flex-col gap-tight border-t border-border pt-field">
+                            <p className="text-small text-foreground">
+                                We don&apos;t currently deliver to {shippingCountryName}.
+                            </p>
+                            <LineLink href={DELIVERY_INFO_HREF}>See where we deliver</LineLink>
+                        </div>
                     ) : (
                         <div className="flex gap-2">
                             <Button

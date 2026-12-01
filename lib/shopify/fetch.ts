@@ -1,3 +1,4 @@
+import { readShippingCountry } from "@/lib/market/shipping-country"
 import { cookies } from "next/headers";
 import { SHOPIFY_ENDPOINT, SHOPIFY_CONFIG } from "./config";
 import { resolveMarketCountry } from "./resolve-market";
@@ -35,7 +36,7 @@ export async function shopifyFetch<
   const cookieStore = await cookies();
 
   const shippingCountry =
-    cookieStore.get("shippingCountry")?.value || "CZ";
+    readShippingCountry(cookieStore);
 
   const marketCountry = await resolveMarketCountry(shippingCountry);
 
