@@ -1,107 +1,73 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { AccountVM } from "../page";
+import { useState, type FormEvent } from "react"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import type { AccountCustomer } from "@/lib/shopify/types/customer"
+import { accountContent } from "../_data"
 
-export function ProfileTab({ customer }: { customer: AccountVM }) {
-  const router = useRouter();
+type UpdateResponse = { ok: boolean }
 
-  // If you only have displayName today, split it for MVP:
-  const [firstName, setFirstName] = useState(() => {
-    const parts = (customer.displayName ?? "").trim().split(" ");
-    return parts[0] ?? "";
-  });
-  const [lastName, setLastName] = useState(() => {
-    const parts = (customer.displayName ?? "").trim().split(" ");
-    return parts.slice(1).join(" ") ?? "";
-  });
+export function ProfileTab({ customer }: { customer: AccountCustomer }) {
+  const router = useRouter()
+  const copy = accountContent.details
+  // Real first/last name from the API — splitting displayName would mangle multi-part names
+  const [firstName, setFirstName] = useState(customer.firstName ?? "")
+  const [lastName, setLastName] = useState(customer.lastName ?? "")
+  const [isSaving, setIsSaving] = useState(false)
 
-  const [loading, setLoading] = useState(false);
+  const hasChanges =
+    firstName.trim() !== (customer.firstName ?? "") || lastName.trim() !== (customer.lastName ?? "")
 
-  async function handleSave() {
-    setLoading(true);
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault()
+    setIsSaving(true)
     try {
-      const res = await fetch("/api/account/update", {
+      const response = await fetch("/api/account/update", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ firstName, lastName }),
-      });
-
-      const data = await res.json().catch(() => null);
-
-      if (!res.ok || !data?.ok) {
-        const msg =
-          data?.errors?.[0]?.message ??
-          data?.error ??
-          "Could not update profile";
-        toast.error("Update failed", { description: msg });
-        return;
+        body: JSON.stringify({ firstName: firstName.trim(), lastName: lastName.trim() }),
+      })
+      const result = (await response.json().catch(() => null)) as UpdateResponse | null
+      if (!response.ok || !result?.ok) {
+        toast.error(copy.saveError)
+        return
       }
-
-      toast.success("Profile updated");
-      router.refresh(); // re-fetch server account page data
+      toast.success(copy.saved)
+      router.refresh()
+    } catch (err: unknown) {
+      console.error("Profile update failed:", err instanceof Error ? err.message : err)
+      toast.error(copy.saveError)
     } finally {
-      setLoading(false);
+      setIsSaving(false)
     }
   }
 
   return (
-    <Card className="border-0 shadow-sm bg-white">
-      <CardHeader>
-        <CardTitle className="font-serif text-xl text-stone-800">
-          Personal Information
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label htmlFor="firstName">First Name</Label>
-            <Input
-              id="firstName"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              className="border-stone-300"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="lastName">Last Name</Label>
-            <Input
-              id="lastName"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              className="border-stone-300"
-            />
-          </div>
+    <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-block">
+      <div className="grid grid-cols-1 gap-block sm:grid-cols-2 sm:gap-6">
+        <div className="flex flex-col gap-tight">
+          <Label htmlFor="firstName">{copy.firstName}</Label>
+          <Input id="firstName" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
         </div>
-
-        {/* Keep email read-only for now */}
-        <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            value={customer.email ?? ""}
-            readOnly
-            className="border-stone-300 bg-stone-50"
-          />
+        <div className="flex flex-col gap-tight">
+          <Label htmlFor="lastName">{copy.lastName}</Label>
+          <Input id="lastName" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
         </div>
+      </div>
 
-        <div className="flex justify-end">
-          <Button
-            onClick={handleSave}
-            disabled={loading}
-          >
-            {loading ? "Saving..." : "Save Changes"}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
+      <div className="flex flex-col gap-tight">
+        <Label htmlFor="email">{copy.email}</Label>
+        <Input id="email" value={customer.email ?? ""} readOnly aria-describedby="email-note" className="bg-secondary text-muted-foreground" />
+        <p id="email-note" className="text-xs">{copy.emailNote}</p>
+      </div>
+
+      <Button type="submit" className="w-fit" disabled={!hasChanges || isSaving} aria-busy={isSaving}>
+        {isSaving ? copy.saving : copy.save}
+      </Button>
+    </form>
+  )
 }

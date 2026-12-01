@@ -1,26 +1,26 @@
-"use client";
+"use client"
 
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import type { AccountVM } from "../page";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import type { AccountCustomer } from "@/lib/shopify/types/customer"
+import { accountContent } from "../_data"
+import { OrdersTab } from "./orders-tab"
+import { ProfileTab } from "./profile-tab"
 
-import { OrdersTab } from "./orders-tab";
-import { ProfileTab } from "./profile-tab";
+const TAB = { orders: "orders", details: "details" } as const
 
-export default function AccountTabs({ customer }: { customer: AccountVM }) {
+export default function AccountTabs({ customer }: { customer: AccountCustomer }) {
   return (
-    <Tabs defaultValue="orders" className="mt-8">
-      <TabsList className="grid grid-cols-3 w-full">
-        <TabsTrigger value="orders">Orders</TabsTrigger>
-        <TabsTrigger value="profile">Profile</TabsTrigger>
+    <Tabs defaultValue={TAB.orders} className="min-w-0 gap-block">
+      <TabsList>
+        <TabsTrigger value={TAB.orders}>{accountContent.tabs.orders}</TabsTrigger>
+        <TabsTrigger value={TAB.details}>{accountContent.tabs.details}</TabsTrigger>
       </TabsList>
-
-      <TabsContent value="orders" className="py-6">
+      <TabsContent value={TAB.orders}>
         <OrdersTab orders={customer.orders} />
       </TabsContent>
-
-      <TabsContent value="profile" className="py-6">
+      <TabsContent value={TAB.details}>
         <ProfileTab customer={customer} />
       </TabsContent>
     </Tabs>
-  );
+  )
 }

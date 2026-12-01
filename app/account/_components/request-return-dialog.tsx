@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Textarea } from "@/components/ui/textarea";
 import {
     Select,
     SelectContent,
@@ -19,8 +18,14 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { CheckCircle2 } from "lucide-react";
 import { LineItemRow, type LineItemDetails } from "./line-item-row";
+
+/** Copy of a record without one key (immutable state update). */
+function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T> {
+    const next = { ...record };
+    delete next[key];
+    return next;
+}
 
 const RETURN_REASONS = [
     { value: "SIZE_TOO_SMALL", label: "Too small" },
@@ -55,7 +60,6 @@ export function RequestReturnDialog({
     );
     const [reasons, setReasons] = useState<Record<string, string>>({});
     const [returnQtys, setReturnQtys] = useState<Record<string, number>>({});
-    const [notes, setNotes] = useState("");
     const [submitted, setSubmitted] = useState(false);
 
     const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
@@ -67,14 +71,8 @@ export function RequestReturnDialog({
 
             if (next.has(id)) {
                 next.delete(id);
-                setReasons((r) => {
-                    const { [id]: _, ...rest } = r;
-                    return rest;
-                });
-                setReturnQtys((q) => {
-                    const { [id]: _, ...rest } = q;
-                    return rest;
-                });
+                setReasons((r) => withoutKey(r, id));
+                setReturnQtys((q) => withoutKey(q, id));
             } else {
                 next.add(id);
                 // default to max returnable qty (you can change to 1 if you prefer)
@@ -105,7 +103,6 @@ export function RequestReturnDialog({
                 lineItemId: id,
                 quantity: Math.max(1, Math.floor(Number(returnQtys[id] ?? 1))),
                 returnReason: reasons[id],
-                customerNote: notes.trim() || undefined,
             }));
 
             const res = await fetch("/api/returns/request", {
@@ -145,7 +142,6 @@ export function RequestReturnDialog({
             setSelectedProducts(new Set());
             setReasons({});
             setReturnQtys({});
-            setNotes("");
             setSubmitted(false);
             setStatus("idle");
             setError("");
@@ -154,16 +150,13 @@ export function RequestReturnDialog({
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden rounded-xl">
+            <DialogContent className="sm:max-w-2xl p-0 gap-0 overflow-hidden">
                 {submitted ? (
                     <div className="flex flex-col items-center justify-center py-14 px-6 text-center">
-                        <div className="w-14 h-14 rounded-full bg-success/10 flex items-center justify-center mb-5">
-                            <CheckCircle2 className="w-7 h-7 text-success" />
-                        </div>
-                        <h3 className="font-display text-xl font-bold text-card-foreground mb-2">
-                            Return Requested
+                        <h3 className="text-heading-md font-light mb-2">
+                            Return requested
                         </h3>
-                        <p className="text-sm text-muted-foreground max-w-xs mb-8">
+                        <p className="text-small max-w-xs mb-8">
                             We&apos;ve received your return request for {orderNumber}. You&apos;ll
                             get an email with return instructions shortly.
                         </p>
@@ -174,10 +167,10 @@ export function RequestReturnDialog({
                 ) : (
                     <>
                         <DialogHeader className="p-6 pb-4">
-                            <DialogTitle className="font-display text-lg font-bold text-card-foreground">
+                            <DialogTitle className="text-heading-sm font-light">
                                 Request Return
                             </DialogTitle>
-                            <DialogDescription className="text-sm text-muted-foreground">
+                            <DialogDescription className="text-small">
                                 Select the items you&apos;d like to return from {orderNumber}.
                             </DialogDescription>
                         </DialogHeader>
@@ -185,11 +178,11 @@ export function RequestReturnDialog({
                         <div className="px-6 space-y-5">
                             {/* Select items */}
                             <div className="space-y-2">
-                                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                                <label className="label-uppercase">
                                     Select Items
                                 </label>
 
-                                <div className="rounded-lg border border-border divide-y divide-border">
+                                <div className="border-y border-border divide-y divide-border">
                                     {items.map((item) => {
                                         const checked = selectedProducts.has(item.id);
                                         const disabled = item.refundableQuantity === 0;
@@ -198,7 +191,7 @@ export function RequestReturnDialog({
                                             <div key={item.id} className="p-3">
                                                 <label
                                                     className={[
-                                                        "flex items-center gap-3 p-3 transition-colors rounded-lg",
+                                                        "flex items-center gap-3 p-3 transition-colors",
                                                         disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer",
                                                         checked ? "bg-accent/50" : disabled ? "" : "hover:bg-accent/30",
                                                     ].join(" ")}
@@ -276,26 +269,9 @@ export function RequestReturnDialog({
                                 </div>
                             </div>
 
-                            {/* Notes */}
-                            {/* <div className="space-y-2">
-                                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                                    Additional Notes{" "}
-                                    <span className="normal-case text-muted-foreground/60">
-                                        (optional)
-                                    </span>
-                                </label>
-                                <Textarea
-                                    value={notes}
-                                    onChange={(e) => setNotes(e.target.value)}
-                                    placeholder="Describe the issue or reason in more detail…"
-                                    rows={3}
-                                    className="resize-none"
-                                />
-                            </div> */}
-
                             {/* Error */}
                             {error ? (
-                                <p className="text-sm text-red-600">{error}</p>
+                                <p role="alert" className="text-small text-destructive">{error}</p>
                             ) : null}
                         </div>
 
@@ -313,7 +289,7 @@ export function RequestReturnDialog({
                                 onClick={handleSubmit}
                                 className="flex-1 sm:flex-none gap-2"
                             >
-                                {status === "submitting" ? "Submitting…" : "Submit Return"}
+                                {status === "submitting" ? "Submitting…" : "Submit return"}
                             </Button>
                         </DialogFooter>
                     </>

@@ -1,57 +1,29 @@
-"use client";
-
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { OrderCard } from "./order-card";
-
-type OrderSummary = {
-  id: string;
-  name: string;
-  processedAt: string;
-  fulfillmentStatus: string;
-  financialStatus?: string | null;
-  paymentInformation: {
-    totalPaidAmount: {
-      amount: string;
-      currencyCode: string;
-    };
-  } | null;
-  totalPrice: { amount: string; currencyCode: string };
-  statusPageUrl?: string | null;
-};
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import type { OrderSummary } from "@/lib/shopify/types/customer"
+import { accountContent } from "../_data"
+import { OrderCard } from "./order-card"
 
 export function OrdersTab({ orders }: { orders: OrderSummary[] }) {
-  const sorted = [...orders].sort(
-    (a, b) => new Date(b.processedAt).getTime() - new Date(a.processedAt).getTime()
-  );
+  const { orders: copy } = accountContent
 
-  if (sorted.length === 0) {
+  if (orders.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center text-center py-10">
-        <p className="text-lg font-serif text-stone-800 mb-4">You have no orders yet</p>
-        <p className="text-stone-600 mb-6 max-w-sm">
-          Discover our collection of premium silk loungewear, crafted for moments of quiet luxury.
-        </p>
-        <Button asChild>
-          <Link href="/shop">Start Shopping</Link>
+      <div className="flex flex-col items-start gap-field py-8">
+        <h2 className="text-heading-md font-light mb-0">{copy.emptyTitle}</h2>
+        <p className="text-small">{copy.emptyText}</p>
+        <Button asChild className="mt-tight">
+          <Link href={copy.emptyCta.href}>{copy.emptyCta.label}</Link>
         </Button>
       </div>
-    );
+    )
   }
 
   return (
-    <Card className="border-0 shadow-sm bg-white">
-      <CardHeader>
-        <CardTitle className="font-serif text-xl text-stone-800">Order History</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-6">
-          {sorted.map((order) => (
-            <OrderCard key={order.id} order={order} />
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  );
+    <ul className="divide-y divide-border border-y border-border">
+      {orders.map((order) => (
+        <OrderCard key={order.id} order={order} />
+      ))}
+    </ul>
+  )
 }
