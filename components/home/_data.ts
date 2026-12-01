@@ -38,6 +38,9 @@ export const homeContent = {
         },
         heading: "The art of",
         headingEm: "Mulberry silk",
+        // Mobile shows this short version; the full paragraphs are desktop only
+        mobileSummary:
+            "It took 18 months to find a silk that felt right — not just to the touch, but in principle. The result is a fabric that moves like water and wears like second skin.",
         paragraphs: [
             "Our silk reflects everything ANNA HORA stands for — quiet luxury, integrity, and thoughtful design. It's chosen with care, crafted with intention, and worn with ease. We only partner with skilled artisans who honour tradition while designing for those who value beauty with purpose.",
             "It took 18 months to find a silk that felt right — not just to the touch, but in principle. It had to meet our standards for comfort, quality, and consciousness. The result? A fabric that moves like water, wears like second skin, and elevates the everyday. It's silk that speaks to confidence, calm, and the freedom to feel — the ANNA HORA way of living.",

@@ -14,8 +14,11 @@ export default function OurSilkSection() {
         </div>
         <div className="flex flex-col gap-field lg:max-w-lg">
           <SectionHeader titleTop={ourSilk.heading} titleEm={ourSilk.headingEm} align="left" />
+          <p className="md:hidden">{ourSilk.mobileSummary}</p>
           {ourSilk.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph} className="hidden md:block">
+              {paragraph}
+            </p>
           ))}
           <LineLink href={ourSilk.cta.href} className="mt-tight">
             {ourSilk.cta.label}
