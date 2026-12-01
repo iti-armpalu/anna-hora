@@ -134,7 +134,7 @@ export default function ShopClient({
     return Number(product.minPrice);
   }
 
-  type ProductBooleanFlag = "isBestseller" | "isLimited" | "isNew";
+  type ProductBooleanFlag = "isBestseller" | "isLimited";
 
   const hasFlag = useCallback(
     (product: ProductNormalized, key: ProductBooleanFlag) => {
@@ -228,7 +228,8 @@ export default function ShopClient({
 
         case "newest":
         default:
-          return Number(hasFlag(b, "isNew")) - Number(hasFlag(a, "isNew"));
+          // ISO 8601 dates sort correctly as strings
+          return b.createdAt.localeCompare(a.createdAt);
       }
     });
   }, [filteredProducts, selectedSort, hasFlag]);

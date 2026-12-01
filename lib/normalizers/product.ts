@@ -39,7 +39,6 @@ function normalizeMetafields(
     descriptionStyle: map["description_style"] ?? null,
     descriptionSensory: map["description_sensory"] ?? null,
     descriptionLifestyle: map["description_lifestyle"] ?? null,
-    isNew: map["is_new"] === "true",
     isLimited: map["is_limited"] === "true",
     isBestseller: map["is_bestseller"] === "true",
     fitNotes: map["fit_notes"] ?? null,
@@ -125,6 +124,7 @@ export function normalizeProduct(
   return {
     id: product.id,
     handle: product.handle,
+    createdAt: product.createdAt,
     title: product.title,
     description: product.description ?? "",
 

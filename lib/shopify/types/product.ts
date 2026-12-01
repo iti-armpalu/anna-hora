@@ -44,6 +44,7 @@ export type Metafield = {
 export type Product = {
   id: string;
   handle: string;
+  createdAt: string;
   title: string;
   description: string;
   featuredImage?: ProductImage | null;

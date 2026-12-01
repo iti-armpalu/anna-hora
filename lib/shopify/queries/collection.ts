@@ -39,6 +39,7 @@ export const COLLECTION_BY_HANDLE_QUERY = /* GraphQL */ `
         nodes {
           id
           handle
+          createdAt
           title
           description
 
@@ -102,7 +103,6 @@ export const COLLECTION_BY_HANDLE_QUERY = /* GraphQL */ `
               { namespace: "custom", key: "description_style" },
               { namespace: "custom", key: "description_sensory" },
               { namespace: "custom", key: "description_lifestyle" },
-              { namespace: "custom", key: "is_new" },
               { namespace: "custom", key: "is_limited" },
               { namespace: "custom", key: "is_bestseller" },
               { namespace: "custom", key: "fit_notes" },

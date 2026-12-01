@@ -42,6 +42,7 @@ export const PRODUCTS_QUERY = `
       nodes {
         id
         handle
+        createdAt
         title
         description
 
@@ -99,7 +100,6 @@ export const PRODUCTS_QUERY = `
           identifiers: [
             { namespace: "custom", key: "edit" },
             { namespace: "custom", key: "fabric_short" },
-            { namespace: "custom", key: "is_new" },
             { namespace: "custom", key: "is_limited" },
             { namespace: "custom", key: "is_bestseller" },
           ]
@@ -122,6 +122,7 @@ export const PRODUCT_BY_HANDLE_QUERY = /* GraphQL */ `
     product(handle: $handle) {
       id
       handle
+      createdAt
       title
       description
 
@@ -187,7 +188,6 @@ export const PRODUCT_BY_HANDLE_QUERY = /* GraphQL */ `
           { namespace: "custom", key: "description_style" },
           { namespace: "custom", key: "description_sensory" },
           { namespace: "custom", key: "description_lifestyle" },
-          { namespace: "custom", key: "is_new" },
           { namespace: "custom", key: "is_limited" },
           { namespace: "custom", key: "is_bestseller" },
           { namespace: "custom", key: "fit_notes" },

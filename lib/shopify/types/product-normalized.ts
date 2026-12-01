@@ -68,7 +68,6 @@ export interface ProductMetafieldsNormalized {
   descriptionStyle: string | null;
   descriptionSensory: string | null;
   descriptionLifestyle: string | null;
-  isNew: boolean;
   isLimited: boolean;
   isBestseller: boolean;
   fitNotes: string | null;
@@ -85,6 +84,8 @@ export interface ProductMetafieldsNormalized {
 export interface ProductNormalized {
   id: string;
   handle: string;
+  /** ISO date — drives the "Newest" sort */
+  createdAt: string;
   title: string;
   description: string;
 
