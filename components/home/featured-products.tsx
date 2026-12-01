@@ -2,6 +2,16 @@ import { ProductCard } from "@/components/shop/product-card"
 import { LineLink } from "@/components/common/line-link"
 import type { ProductNormalized } from "@/lib/shopify/types/product-normalized"
 import { homeContent } from "@/components/home/_data"
+import { cn } from "@/lib/utils"
+
+// Desktop columns follow the product count so a short collection never leaves an empty column.
+// Full class names so Tailwind can see them.
+const DESKTOP_COLUMNS: Record<number, string> = {
+  1: "lg:grid-cols-2",
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+}
+const DEFAULT_DESKTOP_COLUMNS = "lg:grid-cols-4"
 
 /** Products straight after the hero — the fastest path from landing to a product page. */
 export default function FeaturedProducts({ products }: { products: ProductNormalized[] }) {
@@ -19,7 +29,12 @@ export default function FeaturedProducts({ products }: { products: ProductNormal
           <LineLink href={featuredProducts.cta.href}>{featuredProducts.cta.label}</LineLink>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+        <div
+          className={cn(
+            "grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-6",
+            DESKTOP_COLUMNS[products.length] ?? DEFAULT_DESKTOP_COLUMNS,
+          )}
+        >
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
