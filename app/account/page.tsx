@@ -47,7 +47,8 @@ export default async function AccountPage() {
   const { aside } = accountContent
 
   return (
-    <div className="container-site py-12 lg:py-16">
+    // Desktop: at least a full screen below the header, so short tabs (Your details) don't pull the footer into view
+    <div className="container-site py-12 lg:min-h-[calc(100dvh-var(--header-height))] lg:py-16">
       <header className="mb-block flex flex-col gap-field border-b border-border pb-block sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-tight">
           <h1 className="text-heading-lg font-light text-balance mb-0">
