@@ -1,15 +1,9 @@
 import Image from "next/image"
 import type { Money } from "@/lib/shopify/types/customer"
 import { accountContent } from "../_data"
-import { formatMoney, getReturnLabel } from "../_utils"
-
-type ReturnEvent = {
-  returnId: string
-  returnName: string | null
-  status: string
-  quantity: number
-  isRefunded: boolean
-}
+import { cn } from "@/lib/utils"
+import { formatMoney } from "../_utils"
+import type { ReturnEvent } from "../_lib/order-details"
 
 export type LineItemDetails = {
   id: string
@@ -26,6 +20,27 @@ export type LineItemDetails = {
 
 function getOption(options: LineItemDetails["variantOptions"], name: string): string | null {
   return options.find((option) => option.name.toLowerCase() === name)?.value ?? null
+}
+
+/** One return's progress for this item: each step with its date, pending steps muted. */
+function ReturnTimeline({ event }: { event: ReturnEvent }) {
+  return (
+    <div className="mt-tight flex flex-col gap-1 border-l border-border pl-3">
+      <span className="text-2xs uppercase tracking-widest text-muted-foreground">
+        {event.returnName ?? "Return"} · {accountContent.orders.quantity(event.quantity)}
+      </span>
+      <ol className="flex flex-col gap-1">
+        {event.steps.map((step) => (
+          <li key={step.label} className={cn("flex flex-wrap justify-between gap-x-4 text-xs", step.done ? "text-foreground" : "text-muted-foreground")}>
+            <span>{step.label}</span>
+            <span className="tabular-nums text-muted-foreground">
+              {[step.detail, step.date].filter(Boolean).join(" · ")}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
 }
 
 export function LineItemRow({ item }: { item: LineItemDetails }) {
@@ -50,10 +65,7 @@ export function LineItemRow({ item }: { item: LineItemDetails }) {
         </div>
         <span className="text-xs text-muted-foreground">{meta}</span>
         {(item.returnEvents ?? []).map((event) => (
-          <span key={`${event.returnId}-${event.status}`} className="text-xs text-foreground">
-            {getReturnLabel(event.status, event.isRefunded)} · {accountContent.orders.quantity(event.quantity)}
-            {event.returnName && <span className="text-muted-foreground"> ({event.returnName})</span>}
-          </span>
+          <ReturnTimeline key={event.returnId} event={event} />
         ))}
       </div>
     </li>

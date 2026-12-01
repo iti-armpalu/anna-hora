@@ -191,3 +191,20 @@ export const ORDER_DETAILS_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+// Return dates, fetched separately from ORDER_DETAILS_QUERY on purpose: if these fields
+// aren't available in the account's API version, the main order details still load.
+export const ORDER_RETURN_DATES_QUERY = /* GraphQL */ `
+  query OrderReturnDates($id: ID!) {
+    order(id: $id) {
+      returns(first: 20) {
+        nodes {
+          id
+          createdAt
+          updatedAt
+          closedAt
+        }
+      }
+    }
+  }
+`;

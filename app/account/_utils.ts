@@ -42,15 +42,3 @@ const FULFILLMENT_LABELS: Record<string, string> = {
 export function getFulfillmentLabel(status: string): string {
   return FULFILLMENT_LABELS[status] ?? "Processing"
 }
-
-const RETURN_LABELS: Record<string, string> = {
-  REQUESTED: "Return requested",
-  OPEN: "Return in progress",
-  CLOSED: "Returned",
-  DECLINED: "Return declined",
-  CANCELED: "Return cancelled",
-}
-
-export function getReturnLabel(status: string, isRefunded: boolean): string {
-  return isRefunded ? "Refunded" : RETURN_LABELS[status] ?? "Returned"
-}

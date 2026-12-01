@@ -1,6 +1,12 @@
 import type { Money, OrderSummary } from "@/lib/shopify/types/customer"
 import type { LineItemDetails } from "../_components/line-item-row"
-import { formatOrderDateTime, toAmount } from "../_utils"
+import { formatMoney, formatOrderDateTime, toAmount } from "../_utils"
+
+export type ReturnDates = {
+    createdAt?: string | null
+    updatedAt?: string | null
+    closedAt?: string | null
+}
 
 // Shape of /api/account/order-details — fetched when an order row is opened
 export type OrderDetails = {
@@ -66,6 +72,10 @@ export type OrderDetails = {
             id: string;
             name: string | null;
             status: string;
+            /** From the optional dates query — absent if it couldn't be fetched */
+            createdAt?: string | null;
+            updatedAt?: string | null;
+            closedAt?: string | null;
             returnLineItems: {
                 nodes: Array<{
                     lineItem: { id: string };
@@ -132,17 +142,73 @@ export function buildTrackingSteps(details: OrderDetails): TrackingStep[] {
     ]
 }
 
+export type ReturnStep = {
+    label: string
+    date: string | null
+    detail?: string
+    done: boolean
+}
+
+export type ReturnEvent = {
+    returnId: string
+    returnName: string | null
+    status: string
+    quantity: number
+    steps: ReturnStep[]
+}
+
+/**
+ * Customer-facing return progress. Shopify has no "approved at" date: approval is shown as a
+ * step, dated with the last update only while it's the current state.
+ */
+function buildReturnSteps(ret: OrderDetails["returns"]["nodes"][number], refund: OrderDetails["refunds"][number] | null): ReturnStep[] {
+    const requested: ReturnStep = { label: "Return requested", date: formatOrderDateTime(ret.createdAt), done: true }
+    const steps: ReturnStep[] = [requested]
+
+    switch (ret.status) {
+        case "REQUESTED":
+            steps.push({ label: "Awaiting approval", date: null, done: false })
+            break
+        case "OPEN":
+            steps.push({ label: "Approved — send your item back", date: formatOrderDateTime(ret.updatedAt), done: true })
+            break
+        case "CLOSED":
+            steps.push({ label: "Approved", date: null, done: true })
+            steps.push({ label: "Item received", date: formatOrderDateTime(ret.closedAt), done: true })
+            break
+        case "DECLINED":
+            steps.push({ label: "Return declined", date: formatOrderDateTime(ret.closedAt ?? ret.updatedAt), done: true })
+            break
+        case "CANCELED":
+            steps.push({ label: "Return cancelled", date: formatOrderDateTime(ret.closedAt ?? ret.updatedAt), done: true })
+            break
+    }
+
+    if (refund) {
+        steps.push({
+            label: "Refunded",
+            date: formatOrderDateTime(refund.createdAt ?? refund.updatedAt),
+            detail: formatMoney(refund.totalRefunded),
+            done: true,
+        })
+    } else if (ret.status === "CLOSED") {
+        steps.push({ label: "Refund in progress", date: null, done: false })
+    }
+
+    return steps
+}
+
 /** Line items with any returns/refunds attached to them. */
 export function buildLineItems(details: OrderDetails): LineItemDetails[] {
-    const eventsByLineItem = new Map<string, NonNullable<LineItemDetails["returnEvents"]>>()
+    const eventsByLineItem = new Map<string, ReturnEvent[]>()
 
     for (const ret of details.returns.nodes) {
-        const isRefunded = details.refunds.some(
-            (refund) => refund.returnName !== null && ret.name !== null && refund.returnName === ret.name
-        )
+        const refund =
+            details.refunds.find((r) => r.returnName !== null && ret.name !== null && r.returnName === ret.name) ?? null
+        const steps = buildReturnSteps(ret, refund)
         for (const line of ret.returnLineItems.nodes) {
             const events = eventsByLineItem.get(line.lineItem.id) ?? []
-            events.push({ returnId: ret.id, returnName: ret.name, status: ret.status, quantity: line.quantity, isRefunded })
+            events.push({ returnId: ret.id, returnName: ret.name, status: ret.status, quantity: line.quantity, steps })
             eventsByLineItem.set(line.lineItem.id, events)
         }
     }

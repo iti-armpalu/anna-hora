@@ -37,10 +37,9 @@ export async function POST(req: NextRequest) {
       ok: true,
       customer: data.customerUpdate.customer,
     });
-  } catch (e: any) {
-    return NextResponse.json(
-      { ok: false, error: e?.message ?? "Update failed" },
-      { status: 500 }
-    );
+  } catch (err: unknown) {
+    // Log the detail; the browser only needs to know it failed
+    console.error("Profile update failed:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ ok: false, error: "Update failed" }, { status: 500 });
   }
 }
