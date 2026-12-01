@@ -1,29 +1,17 @@
-import Link from "next/link";
-import { Button } from "../ui/button";
-import { Avatar, AvatarFallback } from "../ui/avatar";
-import { User } from "lucide-react";
-import { getAuthSession } from "@/lib/auth/session";
+import Link from "next/link"
+import { User } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { getAuthSession } from "@/lib/auth/session"
 
 export default async function AuthNav() {
-  const { isAuthenticated } = await getAuthSession();
-  const href = isAuthenticated ? "/account" : "/signin";
+  const { isAuthenticated } = await getAuthSession()
 
   return (
-    <Button
-      asChild
-      variant="ghost"
-      className="inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-stone-100"
-    >
-      <Link href={href}>
-        <Avatar className="h-8 w-8">
-          <AvatarFallback>
-            <User className="h-4 w-4" />
-          </AvatarFallback>
-        </Avatar>
-        <span className="sr-only">
-          {isAuthenticated ? "My Account" : "Sign In"}
-        </span>
+    <Button asChild variant="ghost" size="icon">
+      <Link href={isAuthenticated ? "/account" : "/signin"}>
+        <User className="h-5 w-5" strokeWidth={1.5} />
+        <span className="sr-only">{isAuthenticated ? "My account" : "Sign in"}</span>
       </Link>
     </Button>
-  );
+  )
 }
