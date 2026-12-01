@@ -1,44 +1,55 @@
 import type { Metadata } from "next"
 import { pageMeta } from "@/lib/config/metadata"
-import { getCollectionByHandle } from "@/lib/shopify"
+import { siteConfig } from "@/lib/config/site"
+import { getCollectionByHandle, getCollectionCards } from "@/lib/shopify"
+import type { CollectionCard } from "@/lib/shopify/collection"
+import type { ProductNormalized } from "@/lib/shopify/types/product-normalized"
 import HeroSection from "@/components/home/hero-section"
+import FeaturedProducts from "@/components/home/featured-products"
 import FeaturedCategories from "@/components/home/featured-categories"
 import OurSilkSection from "@/components/home/our-silk-section"
-import FeaturedProducts from "@/components/home/featured-products"
 import GiftingSection from "@/components/home/gifting-section"
 import { NewsletterSection } from "@/components/common/newsletter-section"
-import { siteConfig } from "@/lib/config/site"
-import type { CollectionNormalized } from "@/lib/shopify/types/collection-normalized"
 
 export const metadata: Metadata = {
   ...pageMeta.home,
-  title: {
-    absolute: `Mulberry Silk Loungewear | ${siteConfig.displayName}`,
-  },
+  title: { absolute: `Mulberry silk loungewear | ${siteConfig.displayName}` },
 }
 
-export const revalidate = 60
+const FEATURED_COLLECTION = "featured"
+const FEATURED_LIMIT = 4
+const CATEGORY_HANDLES = ["shirts", "shorts", "trousers"]
 
-const categoryHandles = ["shirts", "shorts", "trousers"]
+// Each home section is optional: a failed fetch hides that section instead of failing the whole page
+async function getFeaturedProductsSafe(): Promise<ProductNormalized[]> {
+  try {
+    const collection = await getCollectionByHandle(FEATURED_COLLECTION)
+    return (collection?.products ?? []).slice(0, FEATURED_LIMIT)
+  } catch (err: unknown) {
+    console.error("Home featured products failed:", err instanceof Error ? err.message : err)
+    return []
+  }
+}
+
+async function getCategoriesSafe(): Promise<CollectionCard[]> {
+  try {
+    return await getCollectionCards(CATEGORY_HANDLES)
+  } catch (err: unknown) {
+    console.error("Home categories failed:", err instanceof Error ? err.message : err)
+    return []
+  }
+}
 
 export default async function HomePage() {
-  const [featuredCollection, ...categoryCollections] = await Promise.all([
-    getCollectionByHandle("featured"),
-    ...categoryHandles.map((h) => getCollectionByHandle(h)),
-  ])
-
-  const featuredProducts = featuredCollection?.products ?? []
-
-  const validCategories = categoryCollections.filter(
-    (c): c is CollectionNormalized => c !== null
-  )
+  const [featuredProducts, categories] = await Promise.all([getFeaturedProductsSafe(), getCategoriesSafe()])
 
   return (
     <>
       <HeroSection />
-      <FeaturedCategories collections={validCategories} />
-      <OurSilkSection />
+      {/* Products first after the hero — story and gifting follow */}
       <FeaturedProducts products={featuredProducts} />
+      <FeaturedCategories collections={categories} />
+      <OurSilkSection />
       <GiftingSection />
       <NewsletterSection />
     </>

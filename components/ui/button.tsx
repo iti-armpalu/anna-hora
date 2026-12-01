@@ -32,6 +32,9 @@ const buttonVariants = cva(
         // Inline text links read as sentences, so they drop the uppercase treatment
         link: "h-auto p-0 normal-case tracking-normal text-small text-primary underline underline-offset-4 decoration-1 hover:decoration-2",
         silk: "bg-accent text-accent-foreground hover:bg-accent/90",
+        // For use over photography (hero images) — light fill / light outline on a dark overlay
+        inverse: "bg-background text-foreground hover:bg-background/90",
+        "outline-inverse": "border border-background/80 bg-transparent text-background hover:bg-background/10",
       },
       size: {
         default: "h-11 px-6 has-[>svg]:px-5",

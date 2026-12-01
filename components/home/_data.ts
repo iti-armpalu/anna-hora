@@ -13,7 +13,7 @@ export const homeContent = {
         description: "Not just silk. A ritual. A feeling. A way to come home to yourself.",
         ctas: {
             primary: {
-                label: "Explore collection",
+                label: "Shop the collection",
                 href: "/shop",
             },
             secondary: {
@@ -28,6 +28,7 @@ export const homeContent = {
         headingEm: "moments that are yours alone",
         description:
             "Shirts, shorts and trousers — each made to move with you. Comfortable, confident, and always intentional.",
+        cardCta: (title: string): string => `Shop ${title.toLowerCase()}`,
     },
 
     ourSilk: {
@@ -51,7 +52,7 @@ export const homeContent = {
         heading: "Featured pieces",
         description: "Handpicked selections for your most cherished moments",
         cta: {
-            label: "View all products",
+            label: "View all",
             href: "/shop",
         },
     },

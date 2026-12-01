@@ -120,3 +120,17 @@ export const COLLECTION_BY_HANDLE_QUERY = /* GraphQL */ `
     }
   }
 `;
+
+/* ----------------------------------------
+   Card data for several collections in ONE request
+   (home page "Shop by category" — no products, just what a card shows)
+---------------------------------------- */
+export function buildCollectionCardsQuery(count: number): string {
+  const variables = Array.from({ length: count }, (_, i) => `$h${i}: String!`).join(", ")
+  // Aliases (c0, c1…) let one query fetch several collections by handle
+  const fields = Array.from(
+    { length: count },
+    (_, i) => `c${i}: collection(handle: $h${i}) { id handle title description image { url altText } }`
+  ).join("\n    ")
+  return /* GraphQL */ `query CollectionCards(${variables}) {\n    ${fields}\n  }`
+}

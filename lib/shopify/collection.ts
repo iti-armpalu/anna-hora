@@ -1,4 +1,4 @@
-import { COLLECTION_BY_HANDLE_QUERY, COLLECTIONS_QUERY } from "@/lib/shopify/queries/collection";
+import { COLLECTION_BY_HANDLE_QUERY, COLLECTIONS_QUERY, buildCollectionCardsQuery } from "@/lib/shopify/queries/collection";
 import { shopifyFetch } from "@/lib/shopify/fetch";
 import { ShopifyCollection } from "./types/collection";
 import { Product } from "./types/product";
@@ -52,4 +52,41 @@ export async function getCollectionByHandle(handle: string) {
   if (!collection) return null;
 
   return normalizeCollection(collection);
+}
+
+
+// --------------------------------------------------
+// Card data for several collections — one lightweight request
+// --------------------------------------------------
+export interface CollectionCard {
+  id: string;
+  handle: string;
+  title: string;
+  description: string;
+  image: { url: string; altText: string | null } | null;
+}
+
+type CollectionCardNode = {
+  id: string;
+  handle: string;
+  title: string;
+  description: string | null;
+  image: { url: string; altText: string | null } | null;
+} | null;
+
+/** Collections in the order given; missing handles are skipped. */
+export async function getCollectionCards(handles: string[]): Promise<CollectionCard[]> {
+  const data = await shopifyFetch<Record<string, CollectionCardNode>>({
+    query: buildCollectionCardsQuery(handles.length),
+    variables: Object.fromEntries(handles.map((handle, i) => [`h${i}`, handle])),
+    // Catalog data, not user-specific
+    cache: "force-cache",
+    revalidate: 300,
+    skipMarket: true,
+  });
+
+  return handles
+    .map((_, i) => data[`c${i}`])
+    .filter((node): node is NonNullable<CollectionCardNode> => node !== null && node !== undefined)
+    .map((node) => ({ ...node, description: node.description ?? "" }));
 }

@@ -1,36 +1,28 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { ProductCard } from "../shop/product-card"
-import { ProductNormalized } from "@/lib/shopify/types/product-normalized"
+import { ProductCard } from "@/components/shop/product-card"
+import { LineLink } from "@/components/common/line-link"
+import type { ProductNormalized } from "@/lib/shopify/types/product-normalized"
 import { homeContent } from "@/components/home/_data"
 
-interface FeaturedProductsProps {
-  products: ProductNormalized[]
-}
-
-export default function FeaturedProducts({ products }: FeaturedProductsProps) {
+/** Products straight after the hero — the fastest path from landing to a product page. */
+export default function FeaturedProducts({ products }: { products: ProductNormalized[] }) {
   const { featuredProducts } = homeContent
+  if (products.length === 0) return null
 
   return (
     <section className="section">
-      <div className="container-site">
-        <div className="mb-8 md:mb-12">
-          <h2>{featuredProducts.heading}</h2>
-          <p>{featuredProducts.description}</p>
+      <div className="container-site flex flex-col gap-block">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-field">
+          <div className="flex flex-col gap-tight">
+            <h2 className="mb-0">{featuredProducts.heading}</h2>
+            <p>{featuredProducts.description}</p>
+          </div>
+          <LineLink href={featuredProducts.cta.href}>{featuredProducts.cta.label}</LineLink>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
-        </div>
-
-        <div className="text-center mt-12">
-          <Button asChild variant="outline">
-            <Link href={featuredProducts.cta.href}>
-              {featuredProducts.cta.label}
-            </Link>
-          </Button>
         </div>
       </div>
     </section>

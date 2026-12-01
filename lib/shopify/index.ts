@@ -1,3 +1,3 @@
 export { shopifyFetch } from "./fetch";
 export { getProducts, getProductByHandle } from "./product";
-export { getCollections, getCollectionByHandle } from "./collection";
+export { getCollections, getCollectionByHandle, getCollectionCards } from "./collection";

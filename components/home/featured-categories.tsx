@@ -1,39 +1,19 @@
-import CategoryCard from "./category-card"
+import type { CollectionCard } from "@/lib/shopify/collection"
+import { SectionHeader } from "@/components/common/section-header"
 import { homeContent } from "@/components/home/_data"
+import CategoryCard from "./category-card"
 
-type Collection = {
-  id: string
-  handle: string
-  title: string
-  description?: string | null
-  image?: { url: string; altText?: string | null } | null
-}
-
-export default function FeaturedCategories({ collections }: { collections: Collection[] }) {
+export default function FeaturedCategories({ collections }: { collections: CollectionCard[] }) {
   const { categories } = homeContent
-
-  const categoryCards = collections.map((c) => ({
-    image: c.image?.url ?? "/placeholder.webp",
-    title: c.title,
-    description: c.description ?? "",
-    href: `/collections/${c.handle}`,
-    alt: c.image?.altText ?? c.title,
-  }))
+  if (collections.length === 0) return null
 
   return (
-    <section className="section">
+    <section className="section bg-secondary">
       <div className="container-site">
-        <div className="section-header">
-          <h2>
-            {categories.heading}{" "}
-            <em>{categories.headingEm}</em>
-          </h2>
-          <p>{categories.description}</p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-          {categoryCards.map((category) => (
-            <CategoryCard key={category.href} {...category} />
+        <SectionHeader titleTop={categories.heading} titleEm={categories.headingEm} subtitle={categories.description} />
+        <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-3">
+          {collections.map((collection) => (
+            <CategoryCard key={collection.id} collection={collection} />
           ))}
         </div>
       </div>
