@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -15,7 +15,6 @@ import type {
 
 import { ProductGallery } from "./_components/product-gallery"
 import { SizeGuideDialog } from "./_components/size-guide-dialog"
-import { CustomerAssurance } from "./_components/customer-assurance"
 import { ProductDetailsAccordion } from "./_components/product-detail-accordion"
 import ProductImageCarousel from "@/components/shop/product-image-carousel"
 import { WishlistButton } from "@/components/wishlist-button"
@@ -30,6 +29,8 @@ interface Props {
     initialSize: string | null
     shippingCountry: string
     canShip: boolean
+    /** Server-rendered reassurance block — passed in so its static markup stays out of the client bundle */
+    assurance: ReactNode
 }
 
 export default function ProductPageClient({
@@ -38,6 +39,7 @@ export default function ProductPageClient({
     initialSize,
     shippingCountry,
     canShip,
+    assurance,
 }: Props) {
     const { addToCart, loading: isAdding } = useCart()
     const router = useRouter()
@@ -207,7 +209,7 @@ export default function ProductPageClient({
                         </div>
                     )}
 
-                    <CustomerAssurance />
+                    {assurance}
                     <ProductDetailsAccordion product={product} />
                 </div>
             </div>

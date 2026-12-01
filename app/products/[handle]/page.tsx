@@ -10,6 +10,7 @@ import type {
 } from "@/lib/shopify/types/product-normalized"
 import { SIZE_SEARCH_PARAM } from "@/lib/config/color-group"
 import ProductPageClient from "./product-page-client"
+import { CustomerAssurance } from "./_components/customer-assurance"
 
 export const revalidate = 60
 export const dynamicParams = true
@@ -207,6 +208,7 @@ export default async function ProductPage({
                 initialSize={initialSize}
                 shippingCountry={shippingCountry}
                 canShip={canShip}
+                assurance={<CustomerAssurance />}
             />
         </>
     )

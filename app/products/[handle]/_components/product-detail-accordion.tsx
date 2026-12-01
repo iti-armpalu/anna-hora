@@ -7,6 +7,7 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion"
 import type { ProductNormalized } from "@/lib/shopify/types/product-normalized"
+import { RETURN_WINDOW_DAYS } from "@/lib/config/policies"
 
 const ITEM_CLASS = "border-border"
 const TRIGGER_CLASS = "label-uppercase text-foreground hover:text-muted-foreground hover:no-underline"
@@ -92,7 +93,7 @@ export function ProductDetailsAccordion({ product }: { product: ProductNormalize
                 </AccordionTrigger>
                 <AccordionContent className={CONTENT_CLASS}>
                     <ul className="list-disc pl-4 space-y-1">
-                        <li>14-day returns for unworn items</li>
+                        <li>{RETURN_WINDOW_DAYS}-day returns for unworn items</li>
                         {metafields.ethicalNotes && <li>{metafields.ethicalNotes}</li>}
                         <li>
                             <Link href="/shipping-returns" className={INLINE_LINK_CLASS}>

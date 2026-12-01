@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { siteConfig } from "@/lib/config/site";
+import { RETURN_WINDOW_DAYS } from "./policies";
 
 // ------------------------------------
 // Shared defaults
@@ -130,7 +131,7 @@ export const pageMeta = {
   shippingReturns: {
     title: "Shipping & returns",
     description:
-      "Free shipping within EU. Easy returns within 14 days. All the details you need.",
+      `Free shipping within EU. Easy returns within ${RETURN_WINDOW_DAYS} days. All the details you need.`,
     openGraph: {
       url: `${siteConfig.url}/shipping-returns`,
     },

@@ -1,4 +1,5 @@
 import { siteConfig, getAddressLines } from "@/lib/config/site"
+import { RETURN_WINDOW_DAYS } from "@/lib/config/policies"
 
 export interface FAQItem {
   category: string
@@ -134,7 +135,7 @@ export const FAQ_CONTENT: readonly FAQItem[] = [
     category: "Returns & exchanges",
     question: "What is your return policy?",
     answer:
-      "If your piece isn’t quite right, you may return your order within 14 days of delivery in accordance with EU consumer law. Items must be unworn, unused, undamaged, and returned in their original condition with all tags and packaging included.",
+      `If your piece isn’t quite right, you may return your order within ${RETURN_WINDOW_DAYS} days of delivery in accordance with EU consumer law. Items must be unworn, unused, undamaged, and returned in their original condition with all tags and packaging included.`,
   },
 
   {

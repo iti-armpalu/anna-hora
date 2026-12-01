@@ -1,4 +1,5 @@
 import { siteConfig } from "@/lib/config/site"
+import { RETURN_WINDOW_DAYS } from "@/lib/config/policies"
 import type { Step } from "@/components/common/numbered-steps"
 
 export interface InfoGroup {
@@ -121,7 +122,7 @@ export const shippingReturnsContent: ShippingReturnsContent = {
         startCta: { label: "Start a return", href: "/account" },
         policyTitle: "Return policy",
         policy: [
-            { name: "Return window", items: ["Returns accepted within 14 days of delivery"] },
+            { name: "Return window", items: [`Returns accepted within ${RETURN_WINDOW_DAYS} days of delivery`] },
             {
                 name: "Item condition",
                 items: [
