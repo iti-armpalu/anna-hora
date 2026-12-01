@@ -172,7 +172,7 @@ export const pageMeta = {
   signIn: {
     title: "Sign in",
     description:
-      "Sign in to your ANNA HORA account to track orders, manage returns, and save your wishlist.",
+      "Sign in to your ANNA HORA account to track orders and manage returns.",
     openGraph: { url: `${siteConfig.url}/signin` },
     robots: { index: false, follow: false },
   },

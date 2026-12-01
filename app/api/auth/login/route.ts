@@ -1,12 +1,21 @@
 import { generateCodeChallenge, generateCodeVerifier, generateState, getOpenIdConfig } from "@/lib/shopify/customer-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { SIGNIN_ERROR, SIGNIN_ERROR_PARAM } from "@/lib/auth/signin-errors";
 
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_SHOPIFY_CLIENT_ID!;
 const REDIRECT_URI = process.env.SHOPIFY_CUSTOMER_REDIRECT_URI!;
 
-export async function GET(req: NextRequest) {
-  const config = await getOpenIdConfig();
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  let config: Awaited<ReturnType<typeof getOpenIdConfig>>;
+  try {
+    config = await getOpenIdConfig();
+  } catch (err: unknown) {
+    console.error("Sign-in discovery failed:", err instanceof Error ? err.message : err);
+    const signinUrl = new URL("/signin", req.url);
+    signinUrl.searchParams.set(SIGNIN_ERROR_PARAM, SIGNIN_ERROR.unavailable);
+    return NextResponse.redirect(signinUrl);
+  }
 
   const verifier = await generateCodeVerifier();
   const challenge = await generateCodeChallenge(verifier);
