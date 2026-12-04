@@ -163,7 +163,8 @@ export default function ProductPageClient({
                             {sizes.map(({ size, status }) => {
                                 const isSoldOut = status === "sold_out"
                                 const isSelected = selectedSize === size
-                                // Sold-out sizes stay selectable so the restock signup can be offered for them
+                                // Sold-out sizes are selectable only to offer the restock signup — which needs delivery to the visitor's country
+                                const isUnavailable = isSoldOut && !canShip
                                 const ariaLabel = isSoldOut
                                     ? `${size}, ${BACK_IN_STOCK_COPY.soldOut}`
                                     : status === "preorder"
@@ -173,11 +174,17 @@ export default function ProductPageClient({
                                     <Button
                                         key={size}
                                         onClick={() => setSelectedSize(size)}
+                                        disabled={isUnavailable}
                                         aria-label={ariaLabel}
                                         aria-pressed={isSelected}
                                         variant={isSelected ? "default" : "outline"}
                                         // px-0: grid cells set the width; button padding would crowd "XL" on mobile
-                                        className={cn("px-0", isSoldOut && "line-through", isSoldOut && !isSelected && "text-muted-foreground")}
+                                        className={cn(
+                                            "px-0",
+                                            isSoldOut && "line-through",
+                                            isSoldOut && !isSelected && "text-muted-foreground",
+                                            isUnavailable && "opacity-40 cursor-not-allowed"
+                                        )}
                                     >
                                         {size}
                                     </Button>
