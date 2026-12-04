@@ -21,6 +21,8 @@ import ProductImageCarousel from "@/components/shop/product-image-carousel"
 import { WishlistButton } from "@/components/wishlist-button"
 import { ColorSwatches } from "./_components/color-swatches"
 import { OptionGroup } from "./_components/option-group"
+import { BackInStockForm } from "./_components/back-in-stock-form"
+import { BACK_IN_STOCK_COPY } from "@/lib/config/back-in-stock"
 import { PREORDER_COPY, getPreorderShippingText } from "@/lib/config/preorder"
 import { isNewProduct } from "@/lib/shopify/utils/is-new-product"
 import { LineLink } from "@/components/common/line-link"
@@ -89,6 +91,7 @@ export default function ProductPageClient({
     })
 
     const isPreorder = selectedVariant?.stockStatus === "preorder"
+    const isSelectedSoldOut = selectedVariant?.stockStatus === "sold_out"
 
     async function handleAddToBag() {
         if (!selectedVariant) {
@@ -159,15 +162,22 @@ export default function ProductPageClient({
                         <div className="grid grid-cols-5 gap-2">
                             {sizes.map(({ size, status }) => {
                                 const isSoldOut = status === "sold_out"
+                                const isSelected = selectedSize === size
+                                // Sold-out sizes stay selectable so the restock signup can be offered for them
+                                const ariaLabel = isSoldOut
+                                    ? `${size}, ${BACK_IN_STOCK_COPY.soldOut}`
+                                    : status === "preorder"
+                                        ? `${size}, ${PREORDER_COPY.sizeBadge}`
+                                        : size
                                 return (
                                     <Button
                                         key={size}
                                         onClick={() => setSelectedSize(size)}
-                                        disabled={isSoldOut}
-                                        aria-label={status === "preorder" ? `${size}, ${PREORDER_COPY.sizeBadge}` : size}
-                                        variant={selectedSize === size ? "default" : "outline"}
+                                        aria-label={ariaLabel}
+                                        aria-pressed={isSelected}
+                                        variant={isSelected ? "default" : "outline"}
                                         // px-0: grid cells set the width; button padding would crowd "XL" on mobile
-                                        className={cn("px-0", isSoldOut && "opacity-40 cursor-not-allowed line-through")}
+                                        className={cn("px-0", isSoldOut && "line-through", isSoldOut && !isSelected && "text-muted-foreground")}
                                     >
                                         {size}
                                     </Button>
@@ -197,6 +207,13 @@ export default function ProductPageClient({
                             </p>
                             <LineLink href={DELIVERY_INFO_HREF}>See where we deliver</LineLink>
                         </div>
+                    ) : isSelectedSoldOut && selectedVariant && selectedSize ? (
+                        <BackInStockForm
+                            key={selectedVariant.id}
+                            variantId={selectedVariant.id}
+                            size={selectedSize}
+                            trailing={<WishlistButton product={product} variant="inline" />}
+                        />
                     ) : (
                         <div className="flex gap-2">
                             <Button
